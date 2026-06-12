@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoteChain — Decentralized Voting on Stellar</title>
+  <meta name="description" content="A decentralized voting dApp built on the Stellar blockchain using Soroban smart contracts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090f;
+      --bg2: #0d1117;
+      --bg3: #161b26;
+      --border: rgba(255,255,255,0.07);
+      --accent: #7c6bff;
+      --accent2: #5b9eff;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --glow: 0 0 40px rgba(124,107,255,0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Ambient background orbs */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: -10%;
+      width: 60vw;
+      height: 60vw;
+      background: radial-gradient(circle, rgba(124,107,255,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -20%;
+      right: -10%;
+      width: 50vw;
+      height: 50vw;
+      background: radial-gradient(circle, rgba(91,158,255,0.05) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7,9,15,0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .logo span { color: var(--muted); font-weight: 400; }
+
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .network-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.2);
+      color: var(--green);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+    .network-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100%{opacity:1} 50%{opacity:0.3}
+    }
+
+    #connect-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    #connect-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    .wallet-info {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .wallet-info .dot { color: var(--green); }
+    #wallet-address { font-weight: 600; color: var(--text); font-family: monospace; font-size: 0.8rem; }
+
+    /* Main */
+    main {
+      position: relative; z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124,107,255,0.1);
+      border: 1px solid rgba(124,107,255,0.25);
+      color: var(--accent);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #fff 40%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* Stats */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 2.5rem;
+    }
+    .stat {
+      background: var(--bg2);
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+
+    /* Panel */
+    .panel {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .panel-body { padding: 1.5rem; }
+
+    /* Form */
+    .form-group { margin-bottom: 1rem; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.85; transform: translateY(-1px); }
+    .btn-yes {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: white; margin-top: 4px;
+    }
+    .btn-yes:hover:not(:disabled) { opacity: 0.85; }
+    .btn-no {
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+      color: white; margin-top: 4px;
+    }
+    .btn-no:hover:not(:disabled) { opacity: 0.85; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+
+    /* Proposal cards */
+    #proposals-list { display: flex; flex-direction: column; gap: 12px; }
+    .proposal-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: border-color 0.2s;
+    }
+    .proposal-card:hover { border-color: rgba(124,107,255,0.3); }
+    .proposal-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .proposal-id {
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 600;
+      background: rgba(124,107,255,0.1);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .proposal-status {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .status-active { background: rgba(34,197,94,0.1); color: var(--green); }
+    .status-closed { background: rgba(148,163,184,0.1); color: var(--muted); }
+    .proposal-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .vote-bar { margin-bottom: 12px; }
+    .vote-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .vote-labels b { color: var(--text); }
+    .bar-track {
+      height: 6px;
+      background: var(--bg);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), #4ade80);
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+    .proposal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      max-width: 420px;
+      text-align: center;
+      transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+      z-index: 999;
+      box-shadow: var(--glow);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.success { border-color: rgba(34,197,94,0.4); color: var(--green); }
+    #toast.error { border-color: rgba(239,68,68,0.4); color: var(--red); }
+
+    /* TX log */
+    #tx-log {
+      margin-top: 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-icon { font-size: 1rem; }
+    .tx-hash a {
+      color: var(--accent2);
+      text-decoration: none;
+      font-family: monospace;
+    }
+    .tx-hash a:hover { text-decoration: underline; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      position: relative; z-index: 1;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🗳️</div>
+    VoteChain <span>&nbsp;/ Stellar</span>
+  </div>
+  <div class="header-right">
+    <div class="network-badge">Testnet</div>
+    <div class="wallet-info" id="wallet-info">
+      <span class="dot">●</span>
+      <span id="wallet-address">Not connected</span>
+    </div>
+    <button id="connect-btn" onclick="connectWallet()">Connect Freighter</button>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-tag">⚡ Powered by Soroban</div>
+    <h1>Decentralized Voting on Stellar</h1>
+    <p>Create proposals and cast votes on-chain. Transparent, tamper-proof, and lightning fast.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-value" id="stat-proposals">0</div>
+      <div class="stat-label">Total Proposals</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">~$0.000003</div>
+      <div class="stat-label">Cost per tx</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">~5s</div>
+      <div class="stat-label">Finality Time</div>
+    </div>
+  </div>
+
+  <!-- Main grid -->
+  <div class="grid">
+    <!-- Left: Proposals -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">📋 Proposals</span>
+          <button class="btn btn-outline" style="width:auto; margin:0; padding:6px 14px; font-size:0.78rem;" onclick="loadProposals()" id="refresh-btn">↻ Refresh</button>
+        </div>
+        <div class="panel-body" style="padding: 1rem;">
+          <div id="proposals-list">
+            <div class="empty-state">
+              <div class="empty-icon">🗳️</div>
+              <div>Connect your wallet and create the first proposal!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Actions -->
+    <div style="display:flex; flex-direction:column; gap:1.25rem;">
+      <!-- Create Proposal -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">✏️ Create Proposal</span>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label>Proposal Title</label>
+            <input type="text" id="proposal-title" placeholder="e.g. Should we add a gym?" maxlength="64" />
+          </div>
+          <button class="btn btn-primary" id="create-btn" onclick="createProposal()" disabled>
+            Create Proposal
+          </button>
+        </div>
+      </div>
+
+      <!-- Vote -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">🗳️ Cast Vote</span>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label>Proposal ID</label>
+            <input type="number" id="vote-id" placeholder="1" min="1" />
+          </div>
+          <button class="btn btn-yes" id="vote-yes-btn" onclick="vote(true)" disabled>
+            👍 Vote YES
+          </button>
+          <button class="btn btn-no" id="vote-no-btn" onclick="vote(false)" disabled>
+            👎 Vote NO
+          </button>
+        </div>
+      </div>
+
+      <!-- TX Log -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">🔗 Transactions</span>
+        </div>
+        <div class="panel-body" style="padding:0.75rem 1.25rem;">
+          <div id="tx-log">
+            <div class="empty-state" style="padding:1.25rem 0;">
+              <div>No transactions yet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Built with ❤️ on <a href="https://stellar.org" target="_blank">Stellar</a> · Contract: 
+  <a href="https://stellar.expert/explorer/testnet/contract/CB5M4NRQJM5EECBCFRMD6VNKEAKGZFSTJX3M2YHFUGMUYL7KP6GA25MG" target="_blank">CB5M4NRQ…25MG</a>
+</footer>
+
+<div id="toast"></div>
+
+<!-- Stellar SDK via CDN -->
+<script type="module">
+  import * as StellarSdk from "https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.1.0/+esm";
+  import { isConnected, getAddress, signTransaction } from "https://cdn.jsdelivr.net/npm/@stellar/freighter-api@3.1.0/+esm";
+
+  const CONTRACT_ID = "CB5M4NRQJM5EECBCFRMD6VNKEAKGZFSTJX3M2YHFUGMUYL7KP6GA25MG";
+  const RPC_URL    = "https://soroban-testnet.stellar.org";
+  const NETWORK_PASSPHRASE = "Test SDF Network ; September 2015";
+
+  let walletAddress = null;
+  let server = null;
+  let contract = null;
+
+  function toast(msg, type = "") {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.className = "show " + type;
+    setTimeout(() => { el.className = ""; }, 3500);
+  }
+
+  function addTx(label, hash) {
+    const log = document.getElementById("tx-log");
+    const existing = log.querySelector(".empty-state");
+    if (existing) existing.remove();
+    const url = `https://stellar.expert/explorer/testnet/tx/${hash}`;
+    const item = document.createElement("div");
+    item.className = "tx-item";
+    item.innerHTML = `<span class="tx-icon">${label.includes("Proposal") ? "📝" : "🗳️"}</span>
+      <div>
+        <div style="color:var(--text);font-size:0.8rem;">${label}</div>
+        <div class="tx-hash"><a href="${url}" target="_blank">${hash.slice(0,20)}...${hash.slice(-6)}</a></div>
+      </div>`;
+    log.prepend(item);
+  }
+
+  function setLoading(btn, loading) {
+    if (loading) {
+      btn.dataset.orig = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span>';
+      btn.disabled = true;
+    } else {
+      btn.innerHTML = btn.dataset.orig;
+      btn.disabled = false;
+    }
+  }
+
+  // Expose globally
+  window.connectWallet = async function() {
+    const btn = document.getElementById("connect-btn");
+    setLoading(btn, true);
+    try {
+      if (!(await isConnected())) {
+        toast("❌ Freighter wallet not found. Install it first!", "error");
+        return;
+      }
+      const result = await getAddress();
+      walletAddress = result.address;
+
+      server = new StellarSdk.SorobanRpc.Server(RPC_URL);
+      contract = new StellarSdk.Contract(CONTRACT_ID);
+
+      const short = walletAddress.slice(0, 6) + "..." + walletAddress.slice(-4);
+      document.getElementById("wallet-address").textContent = short;
+      document.getElementById("wallet-info").style.display = "flex";
+      btn.style.display = "none";
+
+      ["create-btn","vote-yes-btn","vote-no-btn"].forEach(id => document.getElementById(id).disabled = false);
+      toast("✅ Wallet connected!", "success");
+      loadProposals();
+    } catch(e) {
+      toast("❌ " + e.message, "error");
+    } finally {
+      setLoading(btn, false);
+    }
+  };
+
+  async function callContract(funcName, args) {
+    const account = await server.getAccount(walletAddress);
+    const op = contract.call(funcName, ...args);
+    const tx = new StellarSdk.TransactionBuilder(account, {
+      fee: StellarSdk.BASE_FEE,
+      networkPassphrase: NETWORK_PASSPHRASE,
+    }).addOperation(op).setTimeout(30).build();
+
+    const prepared = await server.prepareTransaction(tx);
+    const { signedTxXdr } = await signTransaction(prepared.toXDR(), { networkPassphrase: NETWORK_PASSPHRASE });
+    const signed = StellarSdk.TransactionBuilder.fromXDR(signedTxXdr, NETWORK_PASSPHRASE);
+    return await server.sendTransaction(signed);
+  }
+
+  window.createProposal = async function() {
+    if (!walletAddress) return toast("Connect wallet first", "error");
+    const title = document.getElementById("proposal-title").value.trim();
+    if (!title) return toast("Enter a proposal title", "error");
+
+    const btn = document.getElementById("create-btn");
+    setLoading(btn, true);
+    try {
+      const res = await callContract("create_proposal", [
+        StellarSdk.Address.fromString(walletAddress).toScVal(),
+        StellarSdk.nativeToScVal(title, { type: "string" }),
+      ]);
+      document.getElementById("proposal-title").value = "";
+      addTx("Create Proposal", res.hash);
+      toast("✅ Proposal created! Refresh to see it.", "success");
+      setTimeout(loadProposals, 3000);
+    } catch(e) {
+      toast("❌ " + (e.message || "Transaction failed"), "error");
+    } finally {
+      setLoading(btn, false);
+    }
+  };
+
+  window.vote = async function(approve) {
+    if (!walletAddress) return toast("Connect wallet first", "error");
+    const id = parseInt(document.getElementById("vote-id").value);
+    if (!id || id < 1) return toast("Enter a valid Proposal ID", "error");
+
+    const btn = document.getElementById(approve ? "vote-yes-btn" : "vote-no-btn");
+    setLoading(btn, true);
+    try {
+      const res = await callContract("vote", [
+        StellarSdk.Address.fromString(walletAddress).toScVal(),
+        StellarSdk.nativeToScVal(id, { type: "u64" }),
+        StellarSdk.nativeToScVal(approve, { type: "bool" }),
+      ]);
+      addTx(`Vote ${approve ? "YES" : "NO"} on #${id}`, res.hash);
+      toast("✅ Vote submitted!", "success");
+      setTimeout(loadProposals, 3000);
+    } catch(e) {
+      const msg = e.message || "";
+      if (msg.includes("panicked")) toast("❌ You already voted or proposal is closed", "error");
+      else toast("❌ " + msg, "error");
+    } finally {
+      setLoading(btn, false);
+    }
+  };
+
+  window.loadProposals = async function() {
+    if (!server) return;
+    const btn = document.getElementById("refresh-btn");
+    btn.textContent = "Loading…";
+    btn.disabled = true;
+
+    const list = document.getElementById("proposals-list");
+
+    try {
+      // Get count from contract
+      const countTx = await server.simulateTransaction(
+        new StellarSdk.TransactionBuilder(await server.getAccount(walletAddress), {
+          fee: StellarSdk.BASE_FEE, networkPassphrase: NETWORK_PASSPHRASE,
+        }).addOperation(contract.call("count")).setTimeout(30).build()
+      );
+      const count = parseInt(StellarSdk.scValToNative(countTx.result.retval));
+      document.getElementById("stat-proposals").textContent = count;
+
+      if (count === 0) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">🗳️</div><div>No proposals yet. Create the first one!</div></div>`;
+        return;
+      }
+
+      const cards = [];
+      for (let i = count; i >= 1; i--) {
+        try {
+          const simTx = await server.simulateTransaction(
+            new StellarSdk.TransactionBuilder(await server.getAccount(walletAddress), {
+              fee: StellarSdk.BASE_FEE, networkPassphrase: NETWORK_PASSPHRASE,
+            }).addOperation(contract.call("get_proposal", StellarSdk.nativeToScVal(i, { type: "u64" }))).setTimeout(30).build()
+          );
+          const p = StellarSdk.scValToNative(simTx.result.retval);
+          const total = (p.yes_votes || 0) + (p.no_votes || 0);
+          const yesPct = total > 0 ? Math.round((p.yes_votes / total) * 100) : 0;
+          const statusClass = p.active ? "status-active" : "status-closed";
+          const statusText = p.active ? "Active" : "Closed";
+          cards.push(`
+            <div class="proposal-card">
+              <div class="proposal-meta">
+                <span class="proposal-id">#${p.id}</span>
+                <span class="proposal-status ${statusClass}">${statusText}</span>
+              </div>
+              <div class="proposal-title">${p.title}</div>
+              <div class="vote-bar">
+                <div class="vote-labels">
+                  <span>👍 YES <b>${p.yes_votes}</b></span>
+                  <span><b>${p.no_votes}</b> NO 👎</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${yesPct}%"></div></div>
+              </div>
+              <div class="proposal-actions">
+                <button class="btn btn-yes" style="margin:0; font-size:0.78rem; padding:7px;" onclick="document.getElementById('vote-id').value='${p.id}'; vote(true)">👍 YES</button>
+                <button class="btn btn-no" style="margin:0; font-size:0.78rem; padding:7px;" onclick="document.getElementById('vote-id').value='${p.id}'; vote(false)">👎 NO</button>
+              </div>
+            </div>`);
+        } catch(e) { /* skip if can't fetch */ }
+      }
+      list.innerHTML = cards.join("") || `<div class="empty-state"><div>No proposals found</div></div>`;
+    } catch(e) {
+      console.error(e);
+      // If contract doesn't have 'count' expose it via proposal count from storage
+      list.innerHTML = `<div class="empty-state"><div>Connect wallet first to load proposals</div></div>`;
+    } finally {
+      btn.textContent = "↻ Refresh";
+      btn.disabled = false;
+    }
+  };
+</script>
+</body>
+</html>

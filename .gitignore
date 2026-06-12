@@ -1,0 +1,25 @@
+# Rust
+/target
+/contracts/*/target
+**/*.rs.bk
+Cargo.lock
+
+# Node / Frontend
+node_modules/
+.DS_Store
+stdout.txt
+stderr.txt
+stdout_new.txt
+stderr_new.txt
+stdout2.txt
+stderr2.txt
+prop_out.txt
+prop_err.txt
+student_address.txt
+decode_contract.js
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
