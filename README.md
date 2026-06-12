@@ -23,7 +23,7 @@ Students, university clubs, and small communities that need transparent voting.
 
 1. Clone this repo:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/votechain-stellar.git
+   git clone https://github.com/QuangLinh-2312/votechain-stellar.git
    cd votechain-stellar
    ```
 
@@ -82,4 +82,4 @@ Students, university clubs, and small communities that need transparent voting.
 - **Network**: Stellar Testnet
 
 ## Team
-- [Your Name] | [@telegram] | [email@gmail.com] | [University + Year]
+- Quang Linh | [@QuangLinh-2312] | [luuvanlam.8525@gmail.com] | [University + Year]
