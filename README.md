@@ -15,8 +15,8 @@ Students, university clubs, and small communities that need transparent voting.
 ## Live Demo
 - Network: Stellar Testnet
 
-- **Contract ID**: `CB5M4NRQJM5EECBCFRMD6VNKEAKGZFSTJX3M2YHFUGMUYL7KP6GA25MG`
-- **Transaction**: https://stellar.expert/explorer/testnet/tx/96b97a6f6e866757b5c5d50181693bc09e684bd0bcd4740f63ad7ccaf76650e0
+- **Contract ID**: `CCIZZSPJHBEMJ6S6XKMTZNHGOLFAF6W3PJX3GTSIY4LCNAY2ICSICFQL`
+- **Transaction**: https://stellar.expert/explorer/testnet/tx/7edebfdba8817e24b52a4558474ba05d47b7baff5efd3146adb3130a9ed62e6a
 - **Account**: https://stellar.expert/explorer/testnet/account/GARZ46KCMXACNBGSJCZSOFHFNWCXODTSODY24SO3FJDC34BLHRRJO3PC
 
 ## How to Run
